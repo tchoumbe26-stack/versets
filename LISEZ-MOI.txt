@@ -1,0 +1,18 @@
+CRÉER L'APK
+
+1. Décompressez ce zip.
+2. Sur github.com : New repository, nom « versets », Public, Create.
+3. « uploading an existing file » : glissez TOUS les fichiers décompressés (pas le zip), puis Commit changes.
+4. Settings > Pages > Source : Deploy from a branch > main, /(root) > Save.
+5. Après quelques minutes, l'adresse s'affiche : https://VOTRE-NOM.github.io/versets/
+   Ouvrez-la et vérifiez que le jeu fonctionne.
+6. Sur pwabuilder.com : collez l'adresse > Start > Package For Stores > Android > Generate > téléchargez le zip.
+7. Copiez le fichier .apk sur le téléphone, ouvrez-le et autorisez l'installation.
+
+IMPORTANT : conservez le zip de PWABuilder, surtout la clé de signature (signing key) et son mot de passe.
+Sans elle, vous ne pourrez pas mettre l'application à jour.
+
+Mise à jour du jeu : changez aussi « versets-v1 » en « versets-v2 » dans sw.js.
+
+Textes : Louis Segond 1910 et King James, fichiers eBible.org (domaine public ;
+au Royaume-Uni, la King James reste soumise aux droits de la Couronne).

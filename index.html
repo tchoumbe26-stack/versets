@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Versets d'encouragement</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#23397a">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="Jeu biblique avec lecture intégrée de la Bible, en français et en anglais : on choisit un thème, des livres et un nombre de passages, on tire une référence au hasard, puis on affiche le texte dans un tableau en grands caractères. Versions Louis Segond 1910 et King James.">
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#17213a;--acc:#23397a;--on:#fff;--line:#d5dbea;--gold:#8a6110;--soft:#e8ecf7}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1526;--card:#19223a;--ink:#eef1f9;--acc:#a9bcf5;--on:#0f1526;--line:#33405f;--gold:#e8c374;--soft:#232e4b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,sans-serif;padding:16px;max-width:640px;margin-inline:auto}
+h1{font:700 1.7rem Georgia,serif;margin:4px 0 12px;text-align:center}
+label,legend{display:block;font-weight:600;margin:12px 0 4px}
+a{color:var(--acc);font-weight:700}
+summary{font-weight:700;margin-top:12px;cursor:pointer;padding:8px 0}
+tr.hl td{background:color-mix(in srgb,var(--gold) 22%,transparent)}
+#chapter td{font-size:1.3rem;padding:10px}
+select,button,input[type=number]{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px;width:100%}
+button{background:var(--acc);color:var(--on);border:0;font-weight:700;margin-top:12px}
+button.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+fieldset{border:0;padding:0;margin:0}
+.books{display:flex;flex-wrap:wrap;gap:8px}
+.books label{margin:0;font-weight:400;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:4px 12px}
+table{width:100%;border-collapse:collapse;background:var(--card);margin-top:16px;font-family:Georgia,"Times New Roman",serif}
+th,td{border:2px solid var(--line);padding:12px}
+th{color:var(--gold);font-size:1.5rem}
+td{font-size:1.45rem;line-height:1.6}
+td.n{width:2.6em;text-align:center;vertical-align:top;font-weight:700;color:var(--gold)}
+p.msg{text-align:center}
+header{background:#23397a;color:#fff;border-radius:16px;padding:14px}
+header h1{color:#fff;margin:0 0 10px;font-size:1.5rem}
+header select{background:#fff;color:#17213a}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0;background:var(--soft);padding:6px;border-radius:14px}
+nav button{margin:0;background:transparent;color:var(--ink);padding:10px 4px;font-size:1rem}
+nav button[aria-selected=true]{background:var(--acc);color:var(--on)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{font:700 1.15rem Georgia,serif;margin:0;color:var(--gold)}
+.card label:first-of-type{margin-top:8px}
+button:disabled{opacity:.5}
+th{background:var(--soft)}
+[hidden]{display:none!important}
+#lTheme,#s2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+summary{color:var(--gold);font:700 1.15rem Georgia,serif;margin:0;padding:0}
+</style>
+</head>
+<body>
+<header><h1 id="h">Versets d'encouragement</h1><select id="lang" aria-label="Langue / Language"><option value="fr">Français (Louis Segond 1910)</option><option value="en">English (King James)</option></select></header>
+<nav role="tablist"><button role="tab" id="tGame"></button><button role="tab" id="tFree"></button><button role="tab" id="tBible"></button></nav>
+<div id="setup">
+<section class="card"><h2 id="s1"></h2><p id="intro"></p><label for="theme" id="lTheme"></label><select id="theme"></select></section>
+<section class="card"><h2 id="s2"></h2><details><summary id="lBooks"></summary><p><button id="allB" class="sec" type="button"></button><button id="noneB" class="sec" type="button"></button></p><div class="books" id="books"></div></details></section>
+<section class="card" id="numCard"><h2 id="s3"></h2><label for="num" id="lNum"></label><select id="num"></select></section>
+<button id="start"></button>
+</div>
+<div id="game" hidden>
+<div id="live" class="card"><h2><label for="theme2" id="lTheme2"></label></h2><select id="theme2"></select></div>
+<p class="msg" id="count"></p>
+<table aria-live="polite"><thead><tr><th colspan="2" id="ref"></th></tr></thead><tbody id="text"></tbody></table>
+<button id="full" class="sec"></button>
+<button id="act"></button>
+<button id="back" class="sec"></button>
+</div>
+<div id="reader" hidden>
+<button id="close" class="sec"></button>
+<label for="rb" id="lBook"></label><select id="rb"></select>
+<label for="rc" id="lChap"></label><select id="rc"></select>
+<table><tbody id="chapter"></tbody></table>
+<button id="prev" class="sec"></button><button id="nextc" class="sec"></button>
+</div>
+<p class="msg" id="msg" role="status"></p>
+<script>
+const B={"GEN":["Genèse","Genesis",50,50],"EXO":["Exode","Exodus",40,40],"LEV":["Lévitique","Leviticus",27,27],"NUM":["Nombres","Numbers",36,36],"DEU":["Deutéronome","Deuteronomy",34,34],"JOS":["Josué","Joshua",24,24],"JDG":["Juges","Judges",21,21],"RUT":["Ruth","Ruth",4,4],"1SA":["1 Samuel","1 Samuel",31,31],"2SA":["2 Samuel","2 Samuel",24,24],"1KI":["1 Rois","1 Kings",22,22],"2KI":["2 Rois","2 Kings",25,25],"1CH":["1 Chroniques","1 Chronicles",29,29],"2CH":["2 Chroniques","2 Chronicles",36,36],"EZR":["Esdras","Ezra",10,10],"NEH":["Néhémie","Nehemiah",13,13],"EST":["Esther","Esther",10,10],"JOB":["Job","Job",42,42],"PSA":["Psaumes","Psalms",150,150],"PRO":["Proverbes","Proverbs",31,31],"ECC":["Ecclésiaste","Ecclesiastes",12,12],"SNG":["Cantique Des Cantiques","Song of Solomon",8,8],"ISA":["Ésaïe","Isaiah",66,66],"JER":["Jérémie","Jeremiah",52,52],"LAM":["Lamentations","Lamentations",5,5],"EZK":["Ézéchiel","Ezekiel",48,48],"DAN":["Daniel","Daniel",12,12],"HOS":["Osée","Hosea",14,14],"JOL":["Joël","Joel",3,3],"AMO":["Amos","Amos",9,9],"OBA":["Abdias","Obadiah",1,1],"JON":["Jonas","Jonah",4,4],"MIC":["Michée","Micah",7,7],"NAM":["Nahum","Nahum",3,3],"HAB":["Habacuc","Habakkuk",3,3],"ZEP":["Sophonie","Zephaniah",3,3],"HAG":["Aggée","Haggai",2,2],"ZEC":["Zacharie","Zechariah",14,14],"MAL":["Malachie","Malachi",4,4],"MAT":["Matthieu","Matthew",28,28],"MRK":["Marc","Mark",16,16],"LUK":["Luc","Luke",24,24],"JHN":["Jean","John",21,21],"ACT":["Actes","Acts",28,28],"ROM":["Romains","Romans",16,16],"1CO":["1 Corinthiens","1 Corinthians",16,16],"2CO":["2 Corinthiens","2 Corinthians",13,13],"GAL":["Galates","Galatians",6,6],"EPH":["Éphésiens","Ephesians",6,6],"PHP":["Philippiens","Philippians",4,4],"COL":["Colossiens","Colossians",4,4],"1TH":["1 Thessaloniciens","1 Thessalonians",5,5],"2TH":["2 Thessaloniciens","2 Thessalonians",3,3],"1TI":["1 Timothée","1 Timothy",6,6],"2TI":["2 Thimothée","2 Timothy",4,4],"TIT":["Tite","Titus",3,3],"PHM":["Philémon","Philemon",1,1],"HEB":["Hébreux","Hebrews",13,13],"JAS":["Jacques","James",5,5],"1PE":["1 Pierre","1 Peter",5,5],"2PE":["2 Pierre","2 Peter",3,3],"1JN":["1 Jean","1 John",5,5],"2JN":["2 Jean","2 John",1,1],"3JN":["3 Jean","3 John",1,1],"JUD":["Jude","Jude",1,1],"REV":["Apocalypse","Revelation",22,22]};
+let V=[];
+const T={f:["Force et courage","Strength and courage"],j:["Joie","Joy"],p:["Paix","Peace"],c:["Confiance","Trust"],a:["Amour","Love"],r:["Reconnaissance","Thankfulness"],s:["Sagesse","Wisdom"],e:["Espérance","Hope"]};
+const U={fr:{h:"Versets d'encouragement",lang:"Langue",theme:"Thème",num:"Nombre de passages",books:"Livres",all:"Tous les thèmes",start:"Commencer",draw:"Tirer un verset",show:"Afficher le texte",next:"Verset suivant",back:"Nouvelle partie",count:"Passage",ch:"chap.",none:"Aucun passage pour ce choix. Cochez d'autres livres.",only:"Passages disponibles :",end:"Fin de la sélection. Soyez béni !",ready:"Prêt ?",free:"Tirage continu (sans limite)",read:"Lire la Bible",chap:"Chapitre",book:"Livre",full:"Lire le chapitre entier",close:"Retour",prev:"Chapitre précédent",nextc:"Chapitre suivant",allB:"Tout cocher",noneB:"Tout décocher",tGame:"Jeu",tFree:"Tirage continu",tBible:"Bible",s1:"Thème",s2:"Livres",s3:"Partie",iGame:"Tirez de 1 à 10 passages, l'un après l'autre.",iFree:"Tirez sans limite. Choisissez un thème ou gardez-les tous.",draw1:"Commencer le tirage",load:"Chargement…",err:"Impossible de charger le texte. Vérifiez la connexion et réessayez."},
+en:{h:"Verses of encouragement",lang:"Language",theme:"Theme",num:"Number of passages",books:"Books",all:"All themes",start:"Start",draw:"Draw a verse",show:"Show the text",next:"Next verse",back:"New game",count:"Passage",ch:"ch.",none:"No passage for this choice. Tick more books.",only:"Passages available:",end:"End of the selection. Be blessed!",ready:"Ready?",free:"Continuous draw (no limit)",read:"Read the Bible",chap:"Chapter",book:"Book",full:"Read the whole chapter",close:"Back",prev:"Previous chapter",nextc:"Next chapter",allB:"Tick all",noneB:"Untick all",tGame:"Game",tFree:"Keep drawing",tBible:"Bible",s1:"Theme",s2:"Books",s3:"Round",iGame:"Draw 1 to 10 passages, one after another.",iFree:"Draw with no limit. Pick a theme or keep them all.",draw1:"Start drawing",load:"Loading…",err:"The text could not load. Check your connection and try again."}};
+const $=id=>document.getElementById(id);
+let S={tab:"game",lang:"fr",theme:"",num:"5",off:[],list:[],i:0,step:0,play:false};
+const L=()=>S.lang=="fr"?0:1;
+const R={b:"PSA",c:1,hl:[],open:false};
+const count=()=>B[R.b][S.lang=="fr"?2:3];
+let req=0;const BIBLE={};
+async function showChapter(){
+const u=U[S.lang],n=++req;R.c=Math.min(Math.max(R.c,1),count());
+$("rb").value=R.b;$("rc").replaceChildren(...Array.from({length:count()},(_,i)=>new Option(i+1,i+1)));$("rc").value=R.c;
+$("chapter").replaceChildren();$("msg").textContent=u.load;
+$("prev").disabled=R.c==1;$("nextc").disabled=R.c==count();
+const lg=S.lang;try{if(!BIBLE[lg]){const res=await fetch(`bible-${lg}.json`);if(!res.ok)throw 0;BIBLE[lg]=await res.json()}const d=BIBLE[lg][R.b];if(n!=req||!R.open)return;
+let first;d[R.c-1].forEach((t,i)=>{const r=$("chapter").insertRow(),a=r.insertCell();a.className="n";a.textContent=i+1;r.insertCell().textContent=t;if(R.hl.includes(i+1)){r.className="hl";first??=r}});
+$("msg").textContent="";first?.scrollIntoView({block:"center"})}catch(e){if(n==req)$("msg").textContent=u.err}}
+function openReader(b,c,hl,back){Object.assign(R,{b,c,hl,open:true});$("close").hidden=!back;$("setup").hidden=$("game").hidden=true;$("reader").hidden=false;scrollTo(0,0);showChapter()}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function setup(){
+const u=U[S.lang];document.documentElement.lang=S.lang;
+$("h").textContent=u.h;$("lTheme").textContent=u.theme;$("lNum").textContent=u.num;$("lBooks").textContent=u.books;$("start").textContent=S.tab=="free"?u.draw1:u.start;$("intro").textContent=S.tab=="free"?u.iFree:u.iGame;$("numCard").hidden=S.tab=="free";$("back").textContent=u.back;
+$("lang").value=S.lang;["tGame","tFree","tBible","s1","s2","s3"].forEach(i=>$(i).textContent=u[i]);
+["allB:allB","noneB:noneB","close:close","prev:prev","nextc:nextc","lBook:book","lChap:chap"].forEach(p=>{const[i,k]=p.split(":");$(i).textContent=u[k]});
+$("rb").replaceChildren(...Object.keys(B).map(k=>new Option(B[k][L()],k)));
+$("theme").replaceChildren(new Option(u.all,""),...Object.keys(T).map(k=>new Option(T[k][L()],k)));$("theme").value=S.theme;
+$("theme2").replaceChildren(...[...$("theme").options].map(o=>new Option(o.text,o.value)));$("theme2").value=S.theme;$("lTheme2").textContent=u.theme;
+$("num").replaceChildren(...Array.from({length:10},(_,i)=>new Option(i+1,i+1)));$("num").value=S.num;
+$("books").replaceChildren(...Object.keys(B).filter(k=>V.some(v=>v[1]==k&&(!S.theme||v[0]==S.theme))).map(k=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=!S.off.includes(k);c.onchange=()=>{S.off=c.checked?S.off.filter(x=>x!=k):[...S.off,k]};l.append(c," "+B[k][L()]);return l}));
+}
+function tabs(){["game","free","bible"].forEach(t=>$("t"+t[0].toUpperCase()+t.slice(1)).setAttribute("aria-selected",S.tab==t))}
+function go(t){req++;S.tab=t;S.play=false;setup();if(t=="bible"){tabs();openReader(R.b,R.c,[],false)}else render()}
+function render(){
+const u=U[S.lang];tabs();$("reader").hidden=true;R.open=false;$("setup").hidden=S.play;$("game").hidden=!S.play;
+if(!S.play){$("msg").textContent="";return}
+$("text").replaceChildren();$("live").hidden=!S.free;
+const v=V[S.list[S.i]],last=!S.free&&S.i==S.list.length-1;
+$("count").textContent=S.free?`${u.count} ${S.i+1}`:`${u.count} ${S.i+1} / ${S.list.length}`;
+$("full").hidden=S.step!=2;$("full").textContent=u.full;
+const n=v[4].length,c=L()?v[6]:v[2],first=L()?v[7]:v[3];
+$("ref").textContent=S.step?`${B[v[1]][L()].toUpperCase()} ${u.ch} ${c} v. ${first}${n>1?"-"+(first+n-1):""}`:u.ready;
+if(S.step==2)v[4+L()].forEach((t,j)=>{const r=$("text").insertRow(),a=r.insertCell();a.className="n";a.textContent=first+j;r.insertCell().textContent=t});
+$("act").textContent=S.step==0?u.draw:S.step==1?u.show:u.next;
+$("act").hidden=S.step==2&&last;
+$("msg").textContent=S.step==2&&last?u.end:(!S.free&&S.list.length<+S.num?`${u.only} ${S.list.length}`:"");
+}
+$("lang").onchange=e=>{S.lang=e.target.value;setup();if(R.open){tabs();R.hl=[];showChapter()}else render()};
+$("theme").onchange=e=>{S.theme=e.target.value;setup()};
+$("num").onchange=e=>{S.num=e.target.value};
+function play(free){
+const pool=V.map((v,i)=>i).filter(i=>(!S.theme||V[i][0]==S.theme)&&!S.off.includes(V[i][1]));
+if(!pool.length){$("msg").textContent=U[S.lang].none;return}
+shuffle(pool);Object.assign(S,{free,list:free?pool:pool.slice(0,+S.num),i:0,step:0,play:true});render()}
+$("start").onclick=()=>play(S.tab=="free");
+$("theme2").onchange=e=>{const old=S.theme;S.theme=e.target.value;play(true);if($("msg").textContent==U[S.lang].none){S.theme=old}setup();};
+$("tGame").onclick=()=>go("game");$("tFree").onclick=()=>go("free");$("tBible").onclick=()=>go("bible");
+$("full").onclick=()=>{const v=V[S.list[S.i]],c=L()?v[6]:v[2],f=L()?v[7]:v[3];openReader(v[1],c,v[4].map((_,i)=>f+i),true)};
+$("close").onclick=()=>{req++;render()};
+$("rb").onchange=e=>{Object.assign(R,{b:e.target.value,c:1,hl:[]});showChapter()};
+$("rc").onchange=e=>{R.c=+e.target.value;R.hl=[];showChapter()};
+$("prev").onclick=()=>{R.c--;R.hl=[];showChapter()};$("nextc").onclick=()=>{R.c++;R.hl=[];showChapter()};
+$("allB").onclick=()=>{S.off=[];setup()};$("noneB").onclick=()=>{S.off=Object.keys(B);setup()};
+$("act").onclick=()=>{if(S.step<2)S.step++;else{S.i++;if(S.i>=S.list.length){shuffle(S.list);S.i=0}S.step=1}render()};
+$("back").onclick=()=>{S.play=false;setup();render()};
+async function boot(d){
+$("start").disabled=true;
+if(d&&d.list)S={tab:"game",...d};const play0=S.play;S.play=false;setup();render();$("msg").textContent=U[S.lang].load;
+try{const r=await fetch("verses.json");if(!r.ok)throw 0;V=await r.json()}catch(e){$("msg").textContent=U[S.lang].err;return}
+S.play=play0&&S.list.every(i=>V[i]);$("start").disabled=false;if(S.tab=="bible")go("bible");else{setup();render()}}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>
