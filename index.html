@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Versets d'encouragement</title>
+<title>ParoleVie</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#23397a">
 <link rel="icon" href="icon-192.png">
@@ -42,13 +42,23 @@ nav button[aria-selected=true]{background:var(--acc);color:var(--on)}
 .card label:first-of-type{margin-top:8px}
 button:disabled{opacity:.5}
 th{background:var(--soft)}
+.result{margin-top:16px;padding:6px;border:3px solid #c59a3d;border-radius:20px;background:var(--card);box-shadow:0 8px 24px #0003}
+.frame{border:1px solid #c59a3d;border-radius:13px;overflow:hidden}
+.banner{background:#23397a;color:#f5d68a;text-align:center;font:700 .95rem system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:10px}
+.result table{margin:0}
+.result th{border:0;border-bottom:2px solid #c59a3d;padding:16px 10px;font-size:1.6rem}
+.result td{border:0;padding:16px 12px}
+.result td.n{padding-right:0}
+.result.pop{animation:pop .5s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.result.pop{animation:none}}
 [hidden]{display:none!important}
 #lTheme,#s2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 summary{color:var(--gold);font:700 1.15rem Georgia,serif;margin:0;padding:0}
 </style>
 </head>
 <body>
-<header><h1 id="h">Versets d'encouragement</h1><select id="lang" aria-label="Langue / Language"><option value="fr">Français (Louis Segond 1910)</option><option value="en">English (King James)</option></select></header>
+<header><h1 id="h">ParoleVie</h1><select id="lang" aria-label="Langue / Language"><option value="fr">Français (Louis Segond 1910)</option><option value="en">English (King James)</option></select></header>
 <nav role="tablist"><button role="tab" id="tGame"></button><button role="tab" id="tFree"></button><button role="tab" id="tBible"></button></nav>
 <div id="setup">
 <section class="card"><h2 id="s1"></h2><p id="intro"></p><label for="theme" id="lTheme"></label><select id="theme"></select></section>
@@ -59,7 +69,7 @@ summary{color:var(--gold);font:700 1.15rem Georgia,serif;margin:0;padding:0}
 <div id="game" hidden>
 <div id="live" class="card"><h2><label for="theme2" id="lTheme2"></label></h2><select id="theme2"></select></div>
 <p class="msg" id="count"></p>
-<table aria-live="polite"><thead><tr><th colspan="2" id="ref"></th></tr></thead><tbody id="text"></tbody></table>
+<div class="result" id="result"><div class="frame"><div class="banner" id="banner"></div><table aria-live="polite"><thead><tr><th colspan="2" id="ref"></th></tr></thead><tbody id="text"></tbody></table></div></div>
 <button id="full" class="sec"></button>
 <button id="act"></button>
 <button id="back" class="sec"></button>
@@ -76,8 +86,8 @@ summary{color:var(--gold);font:700 1.15rem Georgia,serif;margin:0;padding:0}
 const B={"GEN":["Genèse","Genesis",50,50],"EXO":["Exode","Exodus",40,40],"LEV":["Lévitique","Leviticus",27,27],"NUM":["Nombres","Numbers",36,36],"DEU":["Deutéronome","Deuteronomy",34,34],"JOS":["Josué","Joshua",24,24],"JDG":["Juges","Judges",21,21],"RUT":["Ruth","Ruth",4,4],"1SA":["1 Samuel","1 Samuel",31,31],"2SA":["2 Samuel","2 Samuel",24,24],"1KI":["1 Rois","1 Kings",22,22],"2KI":["2 Rois","2 Kings",25,25],"1CH":["1 Chroniques","1 Chronicles",29,29],"2CH":["2 Chroniques","2 Chronicles",36,36],"EZR":["Esdras","Ezra",10,10],"NEH":["Néhémie","Nehemiah",13,13],"EST":["Esther","Esther",10,10],"JOB":["Job","Job",42,42],"PSA":["Psaumes","Psalms",150,150],"PRO":["Proverbes","Proverbs",31,31],"ECC":["Ecclésiaste","Ecclesiastes",12,12],"SNG":["Cantique Des Cantiques","Song of Solomon",8,8],"ISA":["Ésaïe","Isaiah",66,66],"JER":["Jérémie","Jeremiah",52,52],"LAM":["Lamentations","Lamentations",5,5],"EZK":["Ézéchiel","Ezekiel",48,48],"DAN":["Daniel","Daniel",12,12],"HOS":["Osée","Hosea",14,14],"JOL":["Joël","Joel",3,3],"AMO":["Amos","Amos",9,9],"OBA":["Abdias","Obadiah",1,1],"JON":["Jonas","Jonah",4,4],"MIC":["Michée","Micah",7,7],"NAM":["Nahum","Nahum",3,3],"HAB":["Habacuc","Habakkuk",3,3],"ZEP":["Sophonie","Zephaniah",3,3],"HAG":["Aggée","Haggai",2,2],"ZEC":["Zacharie","Zechariah",14,14],"MAL":["Malachie","Malachi",4,4],"MAT":["Matthieu","Matthew",28,28],"MRK":["Marc","Mark",16,16],"LUK":["Luc","Luke",24,24],"JHN":["Jean","John",21,21],"ACT":["Actes","Acts",28,28],"ROM":["Romains","Romans",16,16],"1CO":["1 Corinthiens","1 Corinthians",16,16],"2CO":["2 Corinthiens","2 Corinthians",13,13],"GAL":["Galates","Galatians",6,6],"EPH":["Éphésiens","Ephesians",6,6],"PHP":["Philippiens","Philippians",4,4],"COL":["Colossiens","Colossians",4,4],"1TH":["1 Thessaloniciens","1 Thessalonians",5,5],"2TH":["2 Thessaloniciens","2 Thessalonians",3,3],"1TI":["1 Timothée","1 Timothy",6,6],"2TI":["2 Thimothée","2 Timothy",4,4],"TIT":["Tite","Titus",3,3],"PHM":["Philémon","Philemon",1,1],"HEB":["Hébreux","Hebrews",13,13],"JAS":["Jacques","James",5,5],"1PE":["1 Pierre","1 Peter",5,5],"2PE":["2 Pierre","2 Peter",3,3],"1JN":["1 Jean","1 John",5,5],"2JN":["2 Jean","2 John",1,1],"3JN":["3 Jean","3 John",1,1],"JUD":["Jude","Jude",1,1],"REV":["Apocalypse","Revelation",22,22]};
 let V=[];
 const T={f:["Force et courage","Strength and courage"],j:["Joie","Joy"],p:["Paix","Peace"],c:["Confiance","Trust"],a:["Amour","Love"],r:["Reconnaissance","Thankfulness"],s:["Sagesse","Wisdom"],e:["Espérance","Hope"]};
-const U={fr:{h:"Versets d'encouragement",lang:"Langue",theme:"Thème",num:"Nombre de passages",books:"Livres",all:"Tous les thèmes",start:"Commencer",draw:"Tirer un verset",show:"Afficher le texte",next:"Verset suivant",back:"Nouvelle partie",count:"Passage",ch:"chap.",none:"Aucun passage pour ce choix. Cochez d'autres livres.",only:"Passages disponibles :",end:"Fin de la sélection. Soyez béni !",ready:"Prêt ?",free:"Tirage continu (sans limite)",read:"Lire la Bible",chap:"Chapitre",book:"Livre",full:"Lire le chapitre entier",close:"Retour",prev:"Chapitre précédent",nextc:"Chapitre suivant",allB:"Tout cocher",noneB:"Tout décocher",tGame:"Jeu",tFree:"Tirage continu",tBible:"Bible",s1:"Thème",s2:"Livres",s3:"Partie",iGame:"Tirez de 1 à 10 passages, l'un après l'autre.",iFree:"Tirez sans limite. Choisissez un thème ou gardez-les tous.",draw1:"Commencer le tirage",load:"Chargement…",err:"Impossible de charger le texte. Vérifiez la connexion et réessayez."},
-en:{h:"Verses of encouragement",lang:"Language",theme:"Theme",num:"Number of passages",books:"Books",all:"All themes",start:"Start",draw:"Draw a verse",show:"Show the text",next:"Next verse",back:"New game",count:"Passage",ch:"ch.",none:"No passage for this choice. Tick more books.",only:"Passages available:",end:"End of the selection. Be blessed!",ready:"Ready?",free:"Continuous draw (no limit)",read:"Read the Bible",chap:"Chapter",book:"Book",full:"Read the whole chapter",close:"Back",prev:"Previous chapter",nextc:"Next chapter",allB:"Tick all",noneB:"Untick all",tGame:"Game",tFree:"Keep drawing",tBible:"Bible",s1:"Theme",s2:"Books",s3:"Round",iGame:"Draw 1 to 10 passages, one after another.",iFree:"Draw with no limit. Pick a theme or keep them all.",draw1:"Start drawing",load:"Loading…",err:"The text could not load. Check your connection and try again."}};
+const U={fr:{h:"ParoleVie",lang:"Langue",theme:"Thème",num:"Nombre de passages",books:"Livres",all:"Tous les thèmes",start:"Commencer",draw:"Tirer un verset",show:"Afficher le texte",next:"Verset suivant",back:"Nouvelle partie",count:"Passage",ch:"chap.",none:"Aucun passage pour ce choix. Cochez d'autres livres.",only:"Passages disponibles :",end:"Fin de la sélection. Soyez béni !",ready:"Prêt ?",free:"Tirage continu (sans limite)",read:"Lire la Bible",chap:"Chapitre",book:"Livre",full:"Lire le chapitre entier",close:"Retour",prev:"Chapitre précédent",nextc:"Chapitre suivant",allB:"Tout cocher",noneB:"Tout décocher",tGame:"Jeu",tFree:"Tirage continu",tBible:"Bible",s1:"Thème",s2:"Livres",s3:"Partie",iGame:"Tirez de 1 à 10 passages, l'un après l'autre.",iFree:"Tirez sans limite. Choisissez un thème ou gardez-les tous.",draw1:"Commencer le tirage",load:"Chargement…",err:"Impossible de charger le texte. Vérifiez la connexion et réessayez."},
+en:{h:"ParoleVie",lang:"Language",theme:"Theme",num:"Number of passages",books:"Books",all:"All themes",start:"Start",draw:"Draw a verse",show:"Show the text",next:"Next verse",back:"New game",count:"Passage",ch:"ch.",none:"No passage for this choice. Tick more books.",only:"Passages available:",end:"End of the selection. Be blessed!",ready:"Ready?",free:"Continuous draw (no limit)",read:"Read the Bible",chap:"Chapter",book:"Book",full:"Read the whole chapter",close:"Back",prev:"Previous chapter",nextc:"Next chapter",allB:"Tick all",noneB:"Untick all",tGame:"Game",tFree:"Keep drawing",tBible:"Bible",s1:"Theme",s2:"Books",s3:"Round",iGame:"Draw 1 to 10 passages, one after another.",iFree:"Draw with no limit. Pick a theme or keep them all.",draw1:"Start drawing",load:"Loading…",err:"The text could not load. Check your connection and try again."}};
 const $=id=>document.getElementById(id);
 let S={tab:"game",lang:"fr",theme:"",num:"5",off:[],list:[],i:0,step:0,play:false};
 const L=()=>S.lang=="fr"?0:1;
@@ -117,6 +127,8 @@ $("full").hidden=S.step!=2;$("full").textContent=u.full;
 const n=v[4].length,c=L()?v[6]:v[2],first=L()?v[7]:v[3];
 $("ref").textContent=S.step?`${B[v[1]][L()].toUpperCase()} ${u.ch} ${c} v. ${first}${n>1?"-"+(first+n-1):""}`:u.ready;
 if(S.step==2)v[4+L()].forEach((t,j)=>{const r=$("text").insertRow(),a=r.insertCell();a.className="n";a.textContent=first+j;r.insertCell().textContent=t});
+$("banner").textContent=S.step?(S.lang=="fr"?"✦ Votre verset ✦":"✦ Your verse ✦"):"✦ ParoleVie ✦";
+const box=$("result");box.classList.remove("pop");if(S.step){void box.offsetWidth;box.classList.add("pop")}
 $("act").textContent=S.step==0?u.draw:S.step==1?u.show:u.next;
 $("act").hidden=S.step==2&&last;
 $("msg").textContent=S.step==2&&last?u.end:(!S.free&&S.list.length<+S.num?`${u.only} ${S.list.length}`:"");

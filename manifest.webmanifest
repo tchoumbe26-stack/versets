@@ -1,7 +1,7 @@
 {
  "id": "./",
- "name": "Versets d'encouragement",
- "short_name": "Versets",
+ "name": "ParoleVie",
+ "short_name": "ParoleVie",
  "description": "Jeu biblique pour encourager et faire connaître la Bible",
  "lang": "fr",
  "start_url": "./",
